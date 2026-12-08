@@ -1,20 +1,20 @@
-"""Bounded candidate retriever (initial implementation).
+"""Bounded-size candidate retriever.
 
-Only a fixed number of candidates are indexed.  Small candidate sets are
-covered completely; larger ones are ranked from the indexed prefix only.
+Every candidate is indexed, so recall does not depend on pool size.  The
+size budget is met through int8 quantization of the vectors rather than
+by dropping candidates.
 """
 
 import struct
 
 _MAGIC = b"TK1"
-_CAPACITY = 24
 _SCALE = 64.0
 
 
 def fit(samples):
     dim = len(samples[0]) if samples else 0
     codes = bytearray()
-    for vector in samples[:_CAPACITY]:
+    for vector in samples:
         for value in vector:
             quantized = int(round(float(value) * _SCALE))
             if quantized < -128:
